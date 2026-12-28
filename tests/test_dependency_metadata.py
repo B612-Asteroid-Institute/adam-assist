@@ -70,7 +70,7 @@ def test_public_rust_crate_metadata_and_dependencies() -> None:
     manifest = _cargo_manifest()
     package = manifest["package"]
     assert package["name"] == "adam_assist"
-    assert package["version"] == "0.7.0"
+    assert package["version"] == "0.8.0"
     assert package["rust-version"] == "1.87"
     assert package.get("publish", True) is True
     assert package["license"] == "GPL-3.0"
@@ -88,14 +88,14 @@ def test_public_rust_crate_metadata_and_dependencies() -> None:
     assert dependencies["librebound-sys"] == "=4.6.0"
     assert dependencies["sha2"] == "0.10"
     kernel_dependency = {
-        "version": "0.8",
+        "version": "0.9",
         "default-features": False,
     }
     assert dependencies["adam_core_rs_kernel_data"] == {
         **kernel_dependency,
         "optional": True,
     }
-    assert manifest["dev-dependencies"]["adam_core"] == "0.8"
+    assert manifest["dev-dependencies"]["adam_core"] == "0.9"
     assert manifest["dev-dependencies"]["adam_core_rs_kernel_data"] == (
         kernel_dependency
     )
@@ -142,7 +142,7 @@ def test_cpython_314_binding_and_distribution_metadata() -> None:
     assert 'python-version: ["3.11", "3.12", "3.13", "3.14"]' in normal_ci
     assert normal_ci.count("\n  released-core:") == 1
     assert "core-kind: [released-registry]" in normal_ci
-    assert "37fcd1c6f5d38d70335e56c3b095658a466d1f50" in normal_ci
+    assert "c34c8146eba48a30bd4fc601a0f1f7eb9dc6f4af" in normal_ci
     assert ".source-pair" not in normal_ci
     assert 'python-version: ["3.11", "3.12", "3.13", "3.14"]' in release_matrix
     assert 'expected_python = {"cp311", "cp312", "cp313", "cp314"}' in publish
@@ -163,7 +163,7 @@ def test_dev_lint_tool_is_pinned() -> None:
 def test_dependencies_declare_core_080_floor() -> None:
     dependencies = _project_dependencies()
     assert dependencies == [
-        "adam-core>=0.8.0,<0.9.0",
+        "adam-core>=0.9.0,<0.10.0",
         "naif-de440==2020.12.21.1",
         "jpl-small-bodies-de441-n16==2021.3.31.1",
     ]
@@ -181,8 +181,8 @@ def test_dependencies_declare_core_080_floor() -> None:
         assert requirement in dev_dependencies
     manifest = _cargo_manifest()
     dependencies = manifest["dependencies"]
-    assert dependencies["adam_core_rs_coords"] == "0.8"
-    assert dependencies["adam_core_rs_spice"] == "0.8"
+    assert dependencies["adam_core_rs_coords"] == "0.9"
+    assert dependencies["adam_core_rs_spice"] == "0.9"
     assert "patch" not in manifest
     assert not (ROOT / "rust" / "vendor").exists()
 
@@ -191,10 +191,10 @@ def test_public_source_pair_has_authentic_registry_locks() -> None:
     assert (ROOT / "pdm.lock").is_file()
     assert (ROOT / "rust" / "adam_assist_rs" / "Cargo.lock").is_file()
     contract = verify_source_pair()
-    assert contract["core_version"] == "0.8.0"
-    assert contract["core_commit"] == "37fcd1c6f5d38d70335e56c3b095658a466d1f50"
-    assert contract["lock_state"] == "registry-only-core-0.8.0-locked"
-    assert contract["registry_state"] == "core-0.8.0-public-and-verified"
+    assert contract["core_version"] == "0.9.0"
+    assert contract["core_commit"] == "c34c8146eba48a30bd4fc601a0f1f7eb9dc6f4af"
+    assert contract["lock_state"] == "registry-only-core-0.9.0-locked"
+    assert contract["registry_state"] == "core-0.9.0-public-and-verified"
     assert contract["source_pair_status"] == "exact-public-release"
     assert contract["release_automation"] == "present-and-version-aligned"
 
@@ -290,8 +290,8 @@ def test_python_stable_version_matches_cargo_semver() -> None:
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     cargo_version = _cargo_manifest()["package"]["version"]
-    assert cargo_version == "0.7.0"
-    assert module.cargo_version_to_pep440(cargo_version) == __version__ == "0.7.0"
+    assert cargo_version == "0.8.0"
+    assert module.cargo_version_to_pep440(cargo_version) == __version__ == "0.8.0"
 
 
 def test_current_benchmark_ci_covers_provider_product_workloads() -> None:
@@ -383,7 +383,7 @@ def test_frozen_regressions_are_complete_and_legacy_runtime_free() -> None:
 
 
 def test_runtime_docs_and_release_tooling_have_separate_authorities() -> None:
-    core_ref = "37fcd1c6f5d38d70335e56c3b095658a466d1f50"
+    core_ref = "c34c8146eba48a30bd4fc601a0f1f7eb9dc6f4af"
     readme = (ROOT / "README.md").read_text()
     crate_readme = (ROOT / "rust" / "adam_assist_rs" / "README.md").read_text()
     migration = (ROOT / "MIGRATION.md").read_text()
@@ -436,8 +436,8 @@ def test_runtime_docs_and_release_tooling_have_separate_authorities() -> None:
     assert "the authority for compatible adam-core crate versions" in crate_readme
     assert "packaged-crate consumers" not in crate_readme
     assert "kernel-backed integration tests" not in crate_readme
-    assert "adam-core>=0.8.0,<0.9.0" in _project_dependencies()
-    assert _cargo_manifest()["dependencies"]["adam_core_rs_coords"] == "0.8"
+    assert "adam-core>=0.9.0,<0.10.0" in _project_dependencies()
+    assert _cargo_manifest()["dependencies"]["adam_core_rs_coords"] == "0.9"
 
     assert core_ref in migration
     assert core_ref in release_tooling

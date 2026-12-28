@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "adam_assist"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
  "adam_core",
  "adam_core_rs_coords",
@@ -24,9 +24,9 @@ dependencies = [
 
 [[package]]
 name = "adam_core"
-version = "0.8.0"
+version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "221eca15523aa6b14d4cbbbe73208ccd55d673a26b50851b128ff374ca03a247"
+checksum = "e700af6b9077851f8417e4d0e16f305a7be9e6a64da4a319fe984a0146d22f38"
 dependencies = [
  "adam_core_rs_autodiff",
  "adam_core_rs_coords",
@@ -40,15 +40,15 @@ dependencies = [
 
 [[package]]
 name = "adam_core_rs_autodiff"
-version = "0.8.0"
+version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b2080cf3184b9f04082ae233679607eeb6a21011b6fbff878fde8d742fae4d02"
+checksum = "a7ee83114633615909fa63a0dd2664b4d3458d07b233ebe569b0f73cc80a12cd"
 
 [[package]]
 name = "adam_core_rs_coords"
-version = "0.8.0"
+version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "12ba44ef82996715024dea4419ed4312aed5be9e9c8c043d8d238e818c893c90"
+checksum = "727670d8bbcacd8814d3148ac9718fe07b3c186a84f4bf66a81833e033e59974"
 dependencies = [
  "adam_core_rs_autodiff",
  "adam_core_rs_orbit_determination",
@@ -70,9 +70,9 @@ dependencies = [
 
 [[package]]
 name = "adam_core_rs_kernel_data"
-version = "0.8.0"
+version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4957f4580885c92ede9c9a2ddc15fa0657914d9cfdd0ba4b2c5d012196638346"
+checksum = "5a64260f9eda65b2fce7ce46eb6e49c00d5e0dc5e130e9967ca5ff8f56871e81"
 dependencies = [
  "adam_core_rs_spice",
  "flate2",
@@ -87,15 +87,15 @@ dependencies = [
 
 [[package]]
 name = "adam_core_rs_orbit_determination"
-version = "0.8.0"
+version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "adc136457a9c93dcc3ae92cf7706935a865d3e19c25fbac96a62e2b666f17f39"
+checksum = "f6a8e9bd3f3dd84cc05b56884cf21468057bfb73eeaaf5e356af96fa93dfbd3a"
 
 [[package]]
 name = "adam_core_rs_spice"
-version = "0.8.0"
+version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2fcbd37df82f538c5cbfc939faec2b08bebc50dd9ff35d9f2f8dd6870dcac354"
+checksum = "2045749d6e1a599be586c8e2b01cfda846be0b15b45179a3a6f48af3b4bf5329"
 dependencies = [
  "adam_core_rs_coords",
  "faer",
@@ -1948,9 +1948,9 @@ checksum = "199905e6153d6405f9728fe44daace35f8f837bbf830bb6e85fbd5828709a886"
 
 [[package]]
 name = "spicekit"
-version = "0.2.3"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "be636b2fdf4077e7c45f093ebb3f589f0f5416c4022a3420ec1f68c111fe4207"
+checksum = "b7a56003a056da9100e36fb613a95006ca2fdb52ec150043fcdac632a4800076"
 dependencies = [
  "bytemuck",
  "memmap2",
@@ -2380,7 +2380,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

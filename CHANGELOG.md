@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-28
+
+### Changed
+
+- Moved the source compatibility floor to public `adam-core>=0.9.0,<0.10.0`
+  and coherent Rust `0.9` crates (including SpiceKit `0.3.0`), with authentic
+  registry-only locks for all 16 Core `0.9.0` wheels and all six Core `0.9.0`
+  crates.
+- Aligned the Python wheel and Rust crate release identities at `0.8.0` for
+  exact-candidate promotion.
+
 ## [0.7.0] - 2026-11-11
 
 ### Changed

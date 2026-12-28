@@ -15,31 +15,31 @@ CORE_RUST_PACKAGES = {
     "adam_core_rs_orbit_determination",
     "adam_core_rs_spice",
 }
-CORE_080_RUST_CHECKSUMS = {
-    "adam_core": "221eca15523aa6b14d4cbbbe73208ccd55d673a26b50851b128ff374ca03a247",
-    "adam_core_rs_autodiff": "b2080cf3184b9f04082ae233679607eeb6a21011b6fbff878fde8d742fae4d02",
-    "adam_core_rs_coords": "12ba44ef82996715024dea4419ed4312aed5be9e9c8c043d8d238e818c893c90",
-    "adam_core_rs_kernel_data": "4957f4580885c92ede9c9a2ddc15fa0657914d9cfdd0ba4b2c5d012196638346",
-    "adam_core_rs_orbit_determination": "adc136457a9c93dcc3ae92cf7706935a865d3e19c25fbac96a62e2b666f17f39",
-    "adam_core_rs_spice": "2fcbd37df82f538c5cbfc939faec2b08bebc50dd9ff35d9f2f8dd6870dcac354",
+CORE_090_RUST_CHECKSUMS = {
+    "adam_core": "e700af6b9077851f8417e4d0e16f305a7be9e6a64da4a319fe984a0146d22f38",
+    "adam_core_rs_autodiff": "a7ee83114633615909fa63a0dd2664b4d3458d07b233ebe569b0f73cc80a12cd",
+    "adam_core_rs_coords": "727670d8bbcacd8814d3148ac9718fe07b3c186a84f4bf66a81833e033e59974",
+    "adam_core_rs_kernel_data": "5a64260f9eda65b2fce7ce46eb6e49c00d5e0dc5e130e9967ca5ff8f56871e81",
+    "adam_core_rs_orbit_determination": "f6a8e9bd3f3dd84cc05b56884cf21468057bfb73eeaaf5e356af96fa93dfbd3a",
+    "adam_core_rs_spice": "2045749d6e1a599be586c8e2b01cfda846be0b15b45179a3a6f48af3b4bf5329",
 }
-CORE_080_WHEEL_HASHES = {
-    "adam_core-0.8.0-cp311-cp311-macosx_10_12_x86_64.whl": "sha256:676f0551250c6f152bd6b3851d8bd088524f3e9f44aac2ed021e58fc3313fe99",
-    "adam_core-0.8.0-cp311-cp311-macosx_11_0_arm64.whl": "sha256:ab30f3d9a29891f0003d28fc6cf71055559526312a53deb9ba1c8cae2ed575d0",
-    "adam_core-0.8.0-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl": "sha256:e746c1f43bdd6644988cb2589e87c54c40161ea9783b9a998832dfff930962b8",
-    "adam_core-0.8.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": "sha256:9a21cabb8e403ea711354d93c8634a531a8ad2fe1348546672d33da8e8e70c30",
-    "adam_core-0.8.0-cp312-cp312-macosx_10_12_x86_64.whl": "sha256:0e4233b569b0c913ee2a90451f1827ec23fdf33400e05e342ef732619da64c0f",
-    "adam_core-0.8.0-cp312-cp312-macosx_11_0_arm64.whl": "sha256:f0dab6a0ca15b6f20f8db1c10fb5b8568015d13994931c6f1302de148885099c",
-    "adam_core-0.8.0-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl": "sha256:ec317f014a367692b14ea1738144e43e9ffb90e5533a56566a229b9e99481042",
-    "adam_core-0.8.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": "sha256:31dc803b441775388babe3737e03a5d272e82c322dea1c130b7019d70a0533bf",
-    "adam_core-0.8.0-cp313-cp313-macosx_10_12_x86_64.whl": "sha256:dd56d4f3ee1e8a43a0a5c26a57d0a291f25b93bacd66c4d531cabf4c53e4e104",
-    "adam_core-0.8.0-cp313-cp313-macosx_11_0_arm64.whl": "sha256:5a9899666dc2aa263bb11586b2a83cf06f945cd616ab7ed2bbc825a1a49f0b53",
-    "adam_core-0.8.0-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl": "sha256:259241ff65635076549cdeef486adb41657286b45e3a813ae86caf2eb289d4ba",
-    "adam_core-0.8.0-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": "sha256:929258794f2ac8b74cef645da69459cf247bd868c7258098be28480ed5c3c9e2",
-    "adam_core-0.8.0-cp314-cp314-macosx_10_12_x86_64.whl": "sha256:e7b55bcc9accd35be0b505ecb16cc923ff200e4776efc26d4ff4c8eec9e24ea3",
-    "adam_core-0.8.0-cp314-cp314-macosx_11_0_arm64.whl": "sha256:77be4b984d82a35f27a69a56685010c6cb386bf28f0571baacce62aef6a1ba36",
-    "adam_core-0.8.0-cp314-cp314-manylinux_2_17_aarch64.manylinux2014_aarch64.whl": "sha256:506dccf917ec491a5b38f0f655fe3bf97b84166ee35759294d84158834772f83",
-    "adam_core-0.8.0-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": "sha256:a3e9f1888b31b35133bf8d5e56e391fffadfaecfeaa35e575d25fe07555d1b59",
+CORE_090_WHEEL_HASHES = {
+    "adam_core-0.9.0-cp311-cp311-macosx_10_12_x86_64.whl": "sha256:6442edd17b5ab7878e0d1d8c803d47ea826feef0115e9ff34cd9e3570157042b",
+    "adam_core-0.9.0-cp311-cp311-macosx_11_0_arm64.whl": "sha256:852d09f00cb63dad9f9c3d0823654e073113b7a450874529feaddc326c20e1b3",
+    "adam_core-0.9.0-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl": "sha256:add5b1bee032af6aaacd8254c3f99e53b1009028540b2be65673c5c5d0f0a561",
+    "adam_core-0.9.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": "sha256:a45ca21ebf7df388d73504be549762bc7ccb2df9298aca6772471662f5f73315",
+    "adam_core-0.9.0-cp312-cp312-macosx_10_12_x86_64.whl": "sha256:2f4192246a1e807d01444928a309e7c71eb847ec3aa48ea1c846ac9a2309c610",
+    "adam_core-0.9.0-cp312-cp312-macosx_11_0_arm64.whl": "sha256:873fec3c9f9f9496b7a774615f25029ddee5fdc0cf8fcae7a9830b0ae181b3c5",
+    "adam_core-0.9.0-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl": "sha256:c5f06fdc3d6700c4509d72487f5142d9c6a3f0321c8ecc3e53199afe18c95eae",
+    "adam_core-0.9.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": "sha256:31022f5a1d1f4e041b730bc176475516a2e5e3523ca80cefdc273eec70c720a9",
+    "adam_core-0.9.0-cp313-cp313-macosx_10_12_x86_64.whl": "sha256:b3c2cb252be6117f9cea9c70208c685be650a2ca07d1f451430286557fae50bd",
+    "adam_core-0.9.0-cp313-cp313-macosx_11_0_arm64.whl": "sha256:3a3999e89e7079ff1f67e10d2a6a38ca1c32cab1badd2108f6bcc6776ca6cac4",
+    "adam_core-0.9.0-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl": "sha256:3f8a5e8da57866e86e4010fc62e8c9cc5ca0dddb2c0a5a0742ae8f29ab278ef8",
+    "adam_core-0.9.0-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": "sha256:ef04fe936591a7783caa3edbc272def0b7dff7606e9dc1472713b8205f40b051",
+    "adam_core-0.9.0-cp314-cp314-macosx_10_12_x86_64.whl": "sha256:b89aebb367a0dd85767a833c3dd8d97154b911fb9beaadccd0afd5cf1d7e0ce6",
+    "adam_core-0.9.0-cp314-cp314-macosx_11_0_arm64.whl": "sha256:e2b320958f5312b53eabd2099f3b160eb50c0b769072b42f75b284c909a55167",
+    "adam_core-0.9.0-cp314-cp314-manylinux_2_17_aarch64.manylinux2014_aarch64.whl": "sha256:5692c1d1f9b9abd2a1453c136a9d518beab7b5ee16d33988d939da15b34970c4",
+    "adam_core-0.9.0-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": "sha256:079e6af2395c2c8baa2a2a58b16586dd24ced0c612fd2ea436af4b7bab4ccd02",
 }
 CRATES_IO_SOURCE = "registry+https://github.com/rust-lang/crates.io-index"
 PDM_NON_REGISTRY_SOURCE_KEYS = frozenset(
@@ -103,8 +103,8 @@ def verify_python_lock(repo: Path, core_version: str) -> None:
     locked_files = {
         str(item.get("file", "")): str(item.get("hash", "")) for item in files
     }
-    if core_version == "0.8.0" and locked_files != CORE_080_WHEEL_HASHES:
-        raise ValueError("pdm.lock adam-core wheel hashes do not match public 0.8.0")
+    if core_version == "0.9.0" and locked_files != CORE_090_WHEEL_HASHES:
+        raise ValueError("pdm.lock adam-core wheel hashes do not match public 0.9.0")
     if any(not value.startswith("sha256:") for value in locked_files.values()):
         raise ValueError("pdm.lock adam-core registry hashes are missing")
 
@@ -152,11 +152,11 @@ def verify_rust_lock(repo: Path, core_version: str) -> None:
         if package.get("source") != CRATES_IO_SOURCE or not package.get("checksum"):
             raise ValueError(f"Cargo.lock {name} must be registry-only")
         if (
-            core_version == "0.8.0"
-            and package.get("checksum") != CORE_080_RUST_CHECKSUMS[name]
+            core_version == "0.9.0"
+            and package.get("checksum") != CORE_090_RUST_CHECKSUMS[name]
         ):
             raise ValueError(
-                f"Cargo.lock {name} checksum does not match public Core 0.8.0"
+                f"Cargo.lock {name} checksum does not match public Core 0.9.0"
             )
     unused = lock.get("patch", {}).get("unused", [])
     non_registry_core_patches = sorted(
