@@ -10,12 +10,12 @@ on:
       expected_version:
         description: Exact Cargo release version
         required: true
-        default: 0.7.0
+        default: 0.8.0
         type: string
       expected_core_version:
         description: Exact public adam-core Rust version
         required: true
-        default: 0.8.0
+        default: 0.9.0
         type: string
       release_channel:
         description: Registry release channel
@@ -28,7 +28,7 @@ on:
       expected_python_version:
         description: Exact matching PEP 440 version used by the immutable Git tag
         required: true
-        default: 0.7.0
+        default: 0.8.0
         type: string
       authentication:
         description: crates.io OIDC trusted publishing (bootstrap token is no longer used)
@@ -52,7 +52,7 @@ jobs:
   # controlled by the ADAM_ASSIST_RELEASES_ENABLED repository variable.
   compatibility-floor:
     if: ${{ vars.ADAM_ASSIST_RELEASES_ENABLED == 'true' }}
-    name: Verify public Core 0.8 registry floor
+    name: Verify public Core 0.9 registry floor
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -41,11 +41,11 @@ This breaking removal starts the adam-assist `0.6.0` source line. Released
 `0.5.0` artifacts retain their historical methods; the `0.6` line is not
 `0.5`-compatible.
 
-Published adam-assist 0.6.0 retains its immutable Core 0.7 dependency line.
-The 0.7.0 source line exports only `adam_core.propagator.v2`, declares
-Python `adam-core>=0.8.0,<0.9.0` and coherent Rust `0.8` requirements, and is
-validated against public Core 0.8.0 release commit
-`37fcd1c6f5d38d70335e56c3b095658a466d1f50`. Authentic PDM and Cargo locks
+Published adam-assist 0.7.0 retains its immutable Core 0.8 dependency line.
+The 0.8.0 source line exports only `adam_core.propagator.v2`, declares
+Python `adam-core>=0.9.0,<0.10.0` and coherent Rust `0.9` requirements, and is
+validated against public Core 0.9.0 release commit
+`c34c8146eba48a30bd4fc601a0f1f7eb9dc6f4af`. Authentic PDM and Cargo locks
 resolve all 16 public Core wheels and all six public Core crates with registry
 hashes/checksums; release automation remains manual and bounded by the
 repository readiness gate.
@@ -73,11 +73,11 @@ use `AssistPropagator::external_propagator()`, borrow its validated external
 view into `adam_core::od::OdPropagator::external`, and call the same Core-owned
 `run_iod`, `run_od`, `refine`, or `evaluate_orbits` functions.
 
-## Current Core 0.8 compatibility inventory
+## Current Core 0.9 compatibility inventory
 
 This section is the PR-level migration and validation inventory for the exact
-public Core release pair. It records Core 0.8.0 registry identity and authentic
-locks. It supports Assist 0.7.0 artifact qualification but is not by itself a
+public Core release pair. It records Core 0.9.0 registry identity and authentic
+locks. It supports Assist 0.8.0 artifact qualification but is not by itself a
 publication claim.
 
 ### Lineage and replay accounting
