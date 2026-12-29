@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-29
+
+### Fixed
+
+- Preserve photometry association across unsorted source orbits, pairwise/invalid
+  inputs, and duplicate orbit IDs in the native Rust ephemeris backend.
+- Tie-break duplicate orbit IDs deterministically by source index and preserve
+  variant priority in public output ordering.
+- Support sampled ephemeris covariance propagation paired with `adam-core 0.9.1`
+  (including wrapped right-ascension residuals across the 0/360 degree boundary).
+
 ## [0.8.0] - 2026-12-28
 
 ### Changed

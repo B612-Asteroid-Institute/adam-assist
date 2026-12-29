@@ -157,15 +157,15 @@ def verify(core_tree: Path | None = None, *, root: Path = ROOT) -> dict[str, obj
     )
     expected = {
         "schema_version": 1,
-        "assist_version": "0.8.0",
-        "core_version": "0.9.0",
-        "core_commit": "c34c8146eba48a30bd4fc601a0f1f7eb9dc6f4af",
+        "assist_version": "0.8.1",
+        "core_version": "0.9.1",
+        "core_commit": "c4aa359354dfd7e48bc72ed742dad7d4de3a895b",
         "capsule": "adam_core.propagator.v2",
-        "registry_state": "core-0.9.0-public-and-verified",
-        "lock_state": "registry-only-core-0.9.0-locked",
+        "registry_state": "core-0.9.1-public-and-verified",
+        "lock_state": "registry-only-core-0.9.1-locked",
         "source_pair_status": "exact-public-release",
         "release_automation": "present-and-version-aligned",
-        "workflow_sha256": "0b9d8b6d425ef0d677dd90dc627f1e37f0bcd8e4f7c1a6317821428ea07b7aad",
+        "workflow_sha256": "8221eeaa84e0bbc6e5d5460848906b50ae464e87c4249a1efca670370c1da80a",
     }
     if contract != expected:
         raise ValueError(f"unexpected source-pair contract: {contract!r}")
@@ -253,11 +253,11 @@ def verify(core_tree: Path | None = None, *, root: Path = ROOT) -> dict[str, obj
             )
         core_extension = _load_toml(core_tree / "rust" / "adam_core_py" / "Cargo.toml")
         if core_extension["package"]["version"] != contract["core_version"]:
-            raise ValueError("checked-out adam-core extension version is not 0.9.0")
+            raise ValueError("checked-out adam-core extension version is not 0.9.1")
         for crate in CORE_CRATES:
             manifest = _load_toml(core_tree / "rust" / crate / "Cargo.toml")
             if manifest["package"]["version"] != contract["core_version"]:
-                raise ValueError(f"checked-out {crate} version is not 0.9.0")
+                raise ValueError(f"checked-out {crate} version is not 0.9.1")
 
     return contract
 

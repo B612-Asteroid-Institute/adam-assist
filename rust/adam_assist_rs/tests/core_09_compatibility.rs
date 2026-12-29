@@ -11,7 +11,7 @@ fn direct_backend_identity_cannot_confuse_assist_with_core_two_body() {
     let two_body = TwoBodyPropagator::default();
     let identity = two_body.backend();
     assert_eq!(identity.name, "adam_core.two_body");
-    assert_eq!(identity.version, "0.9.0-rc.1");
+    assert_eq!(identity.version, "0.9.1");
     assert!(identity.two_body_dynamics);
 }
 
@@ -25,10 +25,10 @@ fn direct_assist_science_is_distinct_from_core_two_body_science() {
     let two_body_identity = two_body.backend();
 
     assert_eq!(assist_identity.name, "adam_assist");
-    assert_eq!(assist_identity.version, "0.8.0-rc.1");
+    assert_eq!(assist_identity.version, env!("CARGO_PKG_VERSION"));
     assert!(!assist_identity.two_body_dynamics);
     assert_eq!(two_body_identity.name, "adam_core.two_body");
-    assert_eq!(two_body_identity.version, "0.9.0-rc.1");
+    assert_eq!(two_body_identity.version, "0.9.1");
     assert!(two_body_identity.two_body_dynamics);
 
     let state = [1.2, 0.1, 0.05, -0.002, 0.016, 0.001];

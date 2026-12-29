@@ -87,8 +87,8 @@ def test_registry_locks_accept_exact_public_core(tmp_path: Path) -> None:
 
 def test_current_registry_locks_match_exact_public_core() -> None:
     repo = Path(__file__).resolve().parents[1]
-    verify_python_lock(repo, "0.9.0")
-    verify_rust_lock(repo, "0.9.0")
+    verify_python_lock(repo, "0.9.1")
+    verify_rust_lock(repo, "0.9.1")
 
 
 def test_exact_public_core_hashes_reject_drift(tmp_path: Path) -> None:
@@ -103,24 +103,24 @@ def test_exact_public_core_hashes_reject_drift(tmp_path: Path) -> None:
     python_lock = tmp_path / "pdm.lock"
     python_lock.write_text(
         python_lock.read_text().replace(
-            "sha256:6442edd17b5ab7878e0d1d8c803d47ea826feef0115e9ff34cd9e3570157042b",
+            "sha256:bf6f2f47e4c20f0fc97dabdd7ec6b17df7c2b6d06d239e76fd42cdc4d4db435c",
             "sha256:" + "0" * 64,
             1,
         )
     )
     with pytest.raises(ValueError, match="wheel hashes"):
-        verify_python_lock(tmp_path, "0.9.0")
+        verify_python_lock(tmp_path, "0.9.1")
 
     rust_lock = rust / "Cargo.lock"
     rust_lock.write_text(
         rust_lock.read_text().replace(
-            "e700af6b9077851f8417e4d0e16f305a7be9e6a64da4a319fe984a0146d22f38",
+            "acb55f5db0f20ddf3059c576653c30f3921dfe3cef62e49d51c61b1d9c3b79ac",
             "0" * 64,
             1,
         )
     )
     with pytest.raises(ValueError, match="checksum"):
-        verify_rust_lock(tmp_path, "0.9.0")
+        verify_rust_lock(tmp_path, "0.9.1")
 
 
 @pytest.mark.parametrize(("source_key", "source_value"), PDM_SOURCE_MUTATIONS.items())
