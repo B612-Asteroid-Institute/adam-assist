@@ -19,8 +19,8 @@ use adam_core_rs_coords::{
     generate_ephemeris_barycentric, rotate_ecliptic_to_equatorial6, rotate_equatorial_to_ecliptic6,
     CoordinateBatch, CovarianceBatch, CovarianceUnits, EphemerisOptions, EphemerisResult, Epoch,
     NonGravitationalParametersBatch, NonGravitationalParametersRow, ObserverBatch, OrbitBatch,
-    OrbitVariantBatch, OriginArray, OriginId, OriginTranslationProvider, TimeArray, TimeScale,
-    TimeScaleProvider, Validity, KM_PER_AU, NANOS_PER_DAY,
+    OrbitId, OrbitVariantBatch, OriginArray, OriginId, OriginTranslationProvider, TimeArray,
+    TimeScale, TimeScaleProvider, Validity, VariantId, KM_PER_AU, NANOS_PER_DAY,
 };
 use libassist_sys::{ffi, AssistSim};
 use librebound_sys::Simulation;
@@ -53,6 +53,10 @@ const BACKEND_NAME: &str = "assist_rs";
 pub struct AssistPropagator {
     data: Arc<AssistData>,
     integrator: IntegratorConfig,
+    // Set only on a private, single-call clone for sampled ephemerides.
+    // Core's ephemeris result does not forward the propagation permutation.
+    #[cfg(feature = "python")]
+    ephemeris_order: Option<std::sync::OnceLock<Vec<usize>>>,
 }
 
 /// Stable owner and validated view of ASSIST's propagation-only ABI-v2 table.
@@ -84,10 +88,7 @@ impl AssistPropagator {
     /// Construct a propagator from already-loaded, shareable ASSIST data and
     /// the public default IAS15 configuration.
     pub fn new(data: Arc<AssistData>) -> Self {
-        Self {
-            data,
-            integrator: python_default_integrator(),
-        }
+        Self::with_integrator(data, python_default_integrator())
     }
 
     /// Load explicit ASSIST ephemeris paths and construct a propagator with
@@ -111,7 +112,12 @@ impl AssistPropagator {
 
     /// Construct a propagator with an explicit IAS15 configuration.
     pub fn with_integrator(data: Arc<AssistData>, integrator: IntegratorConfig) -> Self {
-        Self { data, integrator }
+        Self {
+            data,
+            integrator,
+            #[cfg(feature = "python")]
+            ephemeris_order: None,
+        }
     }
 
     /// Return the shared ASSIST ephemeris data.
@@ -239,11 +245,18 @@ impl AssistPropagator {
     where
         T: OriginTranslationProvider,
     {
+        // Core's generic ephemeris composition consumes H/G by propagated
+        // orbit group. ASSIST deliberately emits those groups in public
+        // orbit-id order, which can differ from caller order. Associate the
+        // per-source photometry columns with that native output order before
+        // composition; do not reorder either the inputs or the output rows.
+        let associated_options =
+            ephemeris_options_with_source_associated_photometry(orbits, options);
         generate_ephemeris_barycentric(
             self,
             orbits,
             observers,
-            options,
+            &associated_options,
             time_provider,
             translation_provider,
         )
@@ -387,14 +400,55 @@ impl Propagator for AssistPropagator {
         )?;
         let compute_stm = request.options.covariance == CovariancePropagation::Linearized
             && request.input.coordinates().covariance.is_some();
-        self.propagate_with_stm(
+        let result = self.propagate_with_stm(
             request,
             &orbit_times_tdb,
             &target_times_tdb,
             &target_output_times,
             compute_stm,
-        )
+        )?;
+        #[cfg(feature = "python")]
+        if let Some(order) = &self.ephemeris_order {
+            let indices = ephemeris_block_order(request, &result)?;
+            order.set(indices).map_err(|_| {
+                PropagationError::InvalidRequest("duplicate ephemeris propagation".to_string())
+            })?;
+        }
+        Ok(result)
     }
+}
+
+// A cross-product ephemeris has one block per input orbit, with observer
+// rows in caller order. Read the actual permutation after epoch/model grouping
+// and public sorting; neither orbit_id nor (orbit_id, object_id) is unique.
+#[cfg(feature = "python")]
+fn ephemeris_block_order(
+    request: &PropagationRequest<'_>,
+    result: &PropagationResult,
+) -> PropagationResultValue<Vec<usize>> {
+    let observers = request.times.len();
+    let rows = &result.diagnostics.convergence;
+    let invalid = || PropagationError::InvalidRequest("invalid ephemeris block order".to_string());
+    if observers == 0 || request.input.len().checked_mul(observers) != Some(rows.len()) {
+        return Err(invalid());
+    }
+    let mut seen = vec![false; request.input.len()];
+    let mut order = Vec::with_capacity(request.input.len());
+    for block in rows.chunks_exact(observers) {
+        let input = block[0].input_orbit_index;
+        if input >= seen.len()
+            || seen[input]
+            || block.iter().enumerate().any(|(i, row)| {
+                row.input_orbit_index != input
+                    || (row.input_time_index != i && result.validity.is_valid(row.output_row))
+            })
+        {
+            return Err(invalid());
+        }
+        seen[input] = true;
+        order.push(input);
+    }
+    Ok(order)
 }
 
 struct AssistChunkContext<'a, 'request> {
@@ -1646,25 +1700,81 @@ fn orbit_row<'a>(
     }
 }
 
+fn compare_public_output_source_indices(
+    orbit_ids: &[OrbitId],
+    variant_ids: Option<&[Option<VariantId>]>,
+    left_index: usize,
+    right_index: usize,
+) -> Ordering {
+    let left_orbit = orbit_ids[left_index].0.as_str();
+    let right_orbit = orbit_ids[right_index].0.as_str();
+    let left_variant = variant_ids
+        .and_then(|values| values[left_index].as_ref())
+        .map(|value| value.0.as_str());
+    let right_variant = variant_ids
+        .and_then(|values| values[right_index].as_ref())
+        .map(|value| value.0.as_str());
+    left_orbit
+        .cmp(right_orbit)
+        .then_with(|| left_variant.cmp(&right_variant))
+        // Equal labels can be emitted in chunk/group order. Source index is
+        // the deterministic final key shared with ephemeris photometry.
+        .then_with(|| left_index.cmp(&right_index))
+}
+
+fn ephemeris_options_with_source_associated_photometry(
+    orbits: &OrbitBatch,
+    options: &EphemerisOptions,
+) -> EphemerisOptions {
+    let mut associated = options.clone();
+    if options.propagation.epoch_policy != EpochPolicy::CrossProduct
+        || !options.photometry.predict_magnitude_v
+        || options.photometry.h_v.is_none()
+        || options.photometry.g.is_none()
+    {
+        return associated;
+    }
+
+    let mut source_orbit_indices = (0..orbits.len()).collect::<Vec<_>>();
+    source_orbit_indices.sort_by(|&left, &right| {
+        compare_public_output_source_indices(&orbits.orbit_id, None, left, right)
+    });
+    associated.photometry.h_v = options.photometry.h_v.as_ref().map(|values| {
+        if values.len() == orbits.len() {
+            source_orbit_indices
+                .iter()
+                .map(|&index| values[index])
+                .collect()
+        } else {
+            // Preserve Core's structured length validation instead of
+            // indexing malformed input in this association adapter.
+            values.clone()
+        }
+    });
+    associated.photometry.g = options.photometry.g.as_ref().map(|values| {
+        if values.len() == orbits.len() {
+            source_orbit_indices
+                .iter()
+                .map(|&index| values[index])
+                .collect()
+        } else {
+            values.clone()
+        }
+    });
+    associated
+}
+
 fn compare_blocks_for_public_output(
     request: &PropagationRequest<'_>,
     left: &AssistOrbitBlock,
     right: &AssistOrbitBlock,
 ) -> Ordering {
-    let left_orbit = request.input.orbit_id()[left.orbit_index].0.as_str();
-    let right_orbit = request.input.orbit_id()[right.orbit_index].0.as_str();
-    let orbit_order = left_orbit.cmp(right_orbit);
-    if orbit_order != Ordering::Equal {
-        return orbit_order;
-    }
-    let variant_id = request.input.variant_id();
-    let left_variant = variant_id
-        .and_then(|values| values[left.orbit_index].as_ref())
-        .map(|value| value.0.as_str());
-    let right_variant = variant_id
-        .and_then(|values| values[right.orbit_index].as_ref())
-        .map(|value| value.0.as_str());
-    left_variant.cmp(&right_variant)
+    compare_public_output_source_indices(
+        request.input.orbit_id(),
+        request.input.variant_id(),
+        left.orbit_index,
+        right.orbit_index,
+    )
 }
 
 fn assemble_result(
@@ -2002,7 +2112,7 @@ mod tests {
     use adam_core_rs_coords::propagation::PropagationOptions;
     use adam_core_rs_coords::types::SchemaResult;
     use adam_core_rs_coords::{
-        EphemerisOptions, ObjectId, ObservatoryCode, OrbitId, SchemaError, VariantId,
+        EphemerisOptions, EphemerisPhotometryOptions, ObjectId, ObservatoryCode, SchemaError,
     };
     use serde_json::{json, Value};
 
@@ -2066,6 +2176,48 @@ mod tests {
         .unwrap()
     }
 
+    fn sample_orbits_with_ids(ids: &[&str]) -> OrbitBatch {
+        let rows = ids.len();
+        let coordinates = CoordinateBatch::cartesian(
+            (0..rows)
+                .map(|row| [1.0 + row as f64, 0.2, 0.1, 0.001, 0.015, 0.0005])
+                .collect(),
+            Frame::Ecliptic,
+            OriginArray::repeat(OriginId::Named("SUN".to_string()), rows),
+            Some(TimeArray::from_parts(TimeScale::Tdb, vec![60_000; rows], vec![0; rows]).unwrap()),
+            None,
+        )
+        .unwrap();
+        OrbitBatch::new(
+            ids.iter().map(|id| OrbitId((*id).to_string())).collect(),
+            ids.iter()
+                .map(|_| Some(ObjectId("shared-object".to_string())))
+                .collect(),
+            coordinates,
+        )
+        .unwrap()
+    }
+
+    fn photometry_options(
+        policy: EpochPolicy,
+        h_v: Vec<Option<f64>>,
+        g: Vec<Option<f64>>,
+    ) -> EphemerisOptions {
+        EphemerisOptions {
+            propagation: PropagationOptions {
+                epoch_policy: policy,
+                ..PropagationOptions::default()
+            },
+            photometry: EphemerisPhotometryOptions {
+                predict_magnitude_v: true,
+                predict_phase_angle: true,
+                h_v: Some(h_v),
+                g: Some(g),
+            },
+            ..EphemerisOptions::default()
+        }
+    }
+
     fn assert_state_close(actual: &[f64; 6], expected: &[f64; 6]) {
         for (left, right) in actual.iter().zip(expected.iter()) {
             assert!(left.is_finite(), "actual state is non-finite: {actual:?}");
@@ -2075,6 +2227,117 @@ mod tests {
             );
             assert!((left - right).abs() < 1.0e-14, "{actual:?} != {expected:?}");
         }
+    }
+
+    #[test]
+    fn ephemeris_photometry_tracks_unsorted_source_orbits_in_public_output_order() {
+        let orbits = sample_orbits_with_ids(&["orbit-z", "orbit-a", "orbit-m"]);
+        let options = photometry_options(
+            EpochPolicy::CrossProduct,
+            vec![Some(20.0), None, Some(18.0)],
+            vec![Some(0.45), None, Some(0.05)],
+        );
+
+        let associated = ephemeris_options_with_source_associated_photometry(&orbits, &options);
+
+        assert_eq!(
+            associated.photometry.h_v,
+            Some(vec![None, Some(18.0), Some(20.0)])
+        );
+        assert_eq!(
+            associated.photometry.g,
+            Some(vec![None, Some(0.05), Some(0.45)])
+        );
+        assert_eq!(
+            options.photometry.h_v,
+            Some(vec![Some(20.0), None, Some(18.0)]),
+            "association must not mutate caller options"
+        );
+    }
+
+    #[test]
+    fn ephemeris_photometry_association_is_stable_for_sorted_and_duplicate_ids() {
+        let sorted = sample_orbits_with_ids(&["orbit-a", "orbit-m", "orbit-z"]);
+        let sorted_options = photometry_options(
+            EpochPolicy::CrossProduct,
+            vec![Some(17.0), Some(18.0), Some(19.0)],
+            vec![Some(0.1), Some(0.2), Some(0.3)],
+        );
+        assert_eq!(
+            ephemeris_options_with_source_associated_photometry(&sorted, &sorted_options),
+            sorted_options
+        );
+
+        let duplicates = sample_orbits_with_ids(&["orbit-z", "orbit-a", "orbit-a"]);
+        let duplicate_options = photometry_options(
+            EpochPolicy::CrossProduct,
+            vec![Some(19.0), Some(17.0), Some(18.0)],
+            vec![Some(0.3), Some(0.1), Some(0.2)],
+        );
+        let associated =
+            ephemeris_options_with_source_associated_photometry(&duplicates, &duplicate_options);
+        assert_eq!(
+            associated.photometry.h_v,
+            Some(vec![Some(17.0), Some(18.0), Some(19.0)])
+        );
+        assert_eq!(
+            associated.photometry.g,
+            Some(vec![Some(0.1), Some(0.2), Some(0.3)])
+        );
+    }
+
+    #[test]
+    fn ephemeris_photometry_association_preserves_pairwise_and_invalid_inputs() {
+        let orbits = sample_orbits_with_ids(&["orbit-z", "orbit-a"]);
+        let pairwise = photometry_options(
+            EpochPolicy::Pairwise,
+            vec![Some(19.0), Some(17.0)],
+            vec![Some(0.3), Some(0.1)],
+        );
+        assert_eq!(
+            ephemeris_options_with_source_associated_photometry(&orbits, &pairwise),
+            pairwise
+        );
+
+        let invalid = photometry_options(
+            EpochPolicy::CrossProduct,
+            vec![Some(19.0)],
+            vec![Some(0.3), Some(0.1)],
+        );
+        let associated = ephemeris_options_with_source_associated_photometry(&orbits, &invalid);
+        assert_eq!(associated.photometry.h_v, invalid.photometry.h_v);
+        assert_eq!(associated.photometry.g, Some(vec![Some(0.1), Some(0.3)]));
+
+        let mut no_magnitude = photometry_options(
+            EpochPolicy::CrossProduct,
+            vec![Some(19.0), Some(17.0)],
+            vec![Some(0.3), Some(0.1)],
+        );
+        no_magnitude.photometry.predict_magnitude_v = false;
+        assert_eq!(
+            ephemeris_options_with_source_associated_photometry(&orbits, &no_magnitude),
+            no_magnitude,
+            "unused photometry columns must not trigger source-order remapping"
+        );
+    }
+
+    #[test]
+    fn public_output_order_preserves_variant_priority_then_source_index() {
+        let orbit_ids = vec![
+            OrbitId("duplicate".to_string()),
+            OrbitId("duplicate".to_string()),
+            OrbitId("duplicate".to_string()),
+        ];
+        let variant_ids = vec![
+            Some(VariantId("v1".to_string())),
+            Some(VariantId("v0".to_string())),
+            Some(VariantId("v0".to_string())),
+        ];
+        let mut indices = vec![2, 0, 1];
+        indices.sort_by(|&left, &right| {
+            compare_public_output_source_indices(&orbit_ids, Some(&variant_ids), left, right)
+        });
+        assert_eq!(indices, vec![1, 2, 0]);
     }
 
     #[test]
@@ -2435,6 +2698,59 @@ mod tests {
         assert_eq!(
             restored.epochs,
             vec![Epoch::new(60_001, 17_512), Epoch::new(60_002, 380)]
+        );
+    }
+
+    #[test]
+    fn assemble_result_tie_breaks_duplicate_orbit_ids_by_source_index() {
+        let orbits = sample_orbits_with_ids(&["duplicate", "duplicate", "other"]);
+        let targets = TimeArray::from_parts(TimeScale::Tdb, vec![60_001], vec![0]).unwrap();
+        let request = PropagationRequest::new(
+            &orbits,
+            &targets,
+            PropagationOptions {
+                covariance: CovariancePropagation::None,
+                ..PropagationOptions::default()
+            },
+        )
+        .unwrap();
+        let block = |orbit_index: usize| AssistOrbitBlock {
+            orbit_index,
+            time_indices: vec![0],
+            states: vec![[orbit_index as f64 + 10.0, 0.0, 0.0, 0.0, 0.01, 0.0]],
+            covariance: None,
+            covariance_validity: None,
+            validity: vec![true],
+            messages: vec![None],
+            iterations: vec![None],
+            failure_codes: vec![None],
+        };
+
+        // Model same-epoch grouping emission where the later duplicate block
+        // arrives before the earlier duplicate source row.
+        let result =
+            assemble_result(&request, &targets, vec![block(2), block(1), block(0)]).unwrap();
+
+        assert_eq!(
+            result
+                .orbits
+                .coordinates
+                .values
+                .cartesian()
+                .unwrap()
+                .iter()
+                .map(|state| state[0])
+                .collect::<Vec<_>>(),
+            vec![10.0, 11.0, 12.0]
+        );
+        assert_eq!(
+            result
+                .diagnostics
+                .convergence
+                .iter()
+                .map(|row| row.input_orbit_index)
+                .collect::<Vec<_>>(),
+            vec![0, 1, 2]
         );
     }
 

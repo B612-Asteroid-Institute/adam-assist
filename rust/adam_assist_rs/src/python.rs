@@ -825,6 +825,32 @@ fn run_propagation_benchmark(
     }
 }
 
+// Covariance collapse is positional. Keep each propagation's source map
+// local to that call, never on the reusable Python provider or benchmark.
+fn indexed_ephemeris(
+    propagator: &NativeAssistPropagator,
+    orbits: &OrbitBatch,
+    observers: &ObserverBatch,
+    options: &EphemerisOptions,
+) -> Result<(EphemerisResult, Vec<usize>), String> {
+    let mut inner = propagator.inner.clone();
+    inner.ephemeris_order = Some(std::sync::OnceLock::new());
+    let result = inner
+        .generate_ephemeris(
+            orbits,
+            observers,
+            options,
+            &PythonTimeProvider,
+            &propagator.spice,
+        )
+        .map_err(|err| err.to_string())?;
+    let order = inner
+        .ephemeris_order
+        .and_then(std::sync::OnceLock::into_inner)
+        .ok_or_else(|| "missing ephemeris block order".to_string())?;
+    Ok((result, order))
+}
+
 fn run_ephemeris_benchmark(
     propagator: &NativeAssistPropagator,
     benchmark: &NativeBenchmark,
@@ -841,19 +867,19 @@ fn run_ephemeris_benchmark(
     else {
         return Err("prepared benchmark is not ephemeris".to_string());
     };
-    let nominal = propagator
-        .inner
-        .generate_ephemeris(
-            orbits,
-            observers,
-            options,
-            &PythonTimeProvider,
-            &propagator.spice,
-        )
-        .map_err(|err| err.to_string())?;
     if !sampled_covariance {
-        return Ok(nominal);
+        return propagator
+            .inner
+            .generate_ephemeris(
+                orbits,
+                observers,
+                options,
+                &PythonTimeProvider,
+                &propagator.spice,
+            )
+            .map_err(|err| err.to_string());
     }
+    let (nominal, nominal_order) = indexed_ephemeris(propagator, orbits, observers, options)?;
     let variant_samples = create_sampled_orbit_variants(
         orbits,
         *covariance_method,
@@ -864,12 +890,11 @@ fn run_ephemeris_benchmark(
         0.0,
     )
     .map_err(|err| err.to_string())?;
-    let variant_orbits = OrbitBatch::new(
-        variant_samples.variants.orbit_id.clone(),
-        variant_samples.variants.object_id.clone(),
-        variant_samples.variants.coordinates.clone(),
-    )
-    .map_err(|err| err.to_string())?;
+    // Keep both sampled accelerations and fixed per-source Marsden laws.
+    let variant_orbits = variant_samples
+        .variants
+        .to_orbit_batch()
+        .map_err(|err| err.to_string())?;
     let mut variant_options = options.clone();
     if let Some(h_v) = options.photometry.h_v.as_ref() {
         variant_options.photometry.h_v = Some(
@@ -889,30 +914,46 @@ fn run_ephemeris_benchmark(
                 .collect(),
         );
     }
-    let variant_result = propagator
-        .inner
-        .generate_ephemeris(
-            &variant_orbits,
-            observers,
-            &variant_options,
-            &PythonTimeProvider,
-            &propagator.spice,
-        )
-        .map_err(|err| err.to_string())?;
-    let weights_cov: Vec<f64> = variant_samples
-        .variants
-        .weights_cov
-        .iter()
-        .map(|weight| weight.unwrap_or(0.0))
-        .collect();
-    collapse_variant_ephemeris(
+    let (variant_result, variant_order) =
+        indexed_ephemeris(propagator, &variant_orbits, observers, &variant_options)?;
+    // Core samples extended rows first. ASSIST groups and sorts both
+    // propagations independently. Translate both sides of the linkage.
+    let mut nominal_position = vec![0; nominal_order.len()];
+    for (position, source) in nominal_order.into_iter().enumerate() {
+        nominal_position[source] = position;
+    }
+    let mut sources = Vec::with_capacity(variant_order.len());
+    let mut weights_cov = Vec::with_capacity(variant_order.len());
+    for sample in variant_order {
+        sources.push(nominal_position[variant_samples.source_orbit_indices[sample]]);
+        weights_cov
+            .push(variant_samples.variants.weights_cov[sample].ok_or("missing covariance weight")?);
+    }
+    let observer_count = observers.coordinates.len();
+    let mut collapsed = collapse_variant_ephemeris(
         &nominal,
         &variant_result,
-        &variant_samples.source_orbit_indices,
+        &sources,
         &weights_cov,
-        observers.coordinates.len(),
+        observer_count,
     )
-    .map_err(|err| err.to_string())
+    .map_err(|err| err.to_string())?;
+    // Core checks nominal validity, but not the variant validity mask.
+    // A failed sample invalidates only this solution/observer's covariance,
+    // not its nominal prediction or any sibling prediction.
+    for failure in variant_result.diagnostics.failed_rows() {
+        let row = sources[failure.output_row / observer_count] * observer_count
+            + failure.output_row % observer_count;
+        let batch = &mut collapsed.ephemeris;
+        for coordinates in
+            std::iter::once(&mut batch.coordinates).chain(batch.aberrated_coordinates.iter_mut())
+        {
+            if let Some(covariance) = &mut coordinates.covariance {
+                covariance.values_row_major[row * 36..(row + 1) * 36].fill(f64::NAN);
+            }
+        }
+    }
+    Ok(collapsed)
 }
 
 fn run_collision_benchmark(

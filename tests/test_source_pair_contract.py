@@ -15,11 +15,11 @@ from migration.scripts.verify_source_pair_contract import (
 
 def test_source_pair_contract_accepts_current_tree() -> None:
     contract = verify()
-    assert contract["assist_version"] == "0.8.0"
-    assert contract["core_version"] == "0.9.0"
+    assert contract["assist_version"] == "0.8.1"
+    assert contract["core_version"] == "0.9.1"
     assert contract["source_pair_status"] == "exact-public-release"
-    assert contract["lock_state"] == "registry-only-core-0.9.0-locked"
-    assert contract["registry_state"] == "core-0.9.0-public-and-verified"
+    assert contract["lock_state"] == "registry-only-core-0.9.1-locked"
+    assert contract["registry_state"] == "core-0.9.1-public-and-verified"
     assert contract["release_automation"] == "present-and-version-aligned"
 
 
@@ -68,8 +68,8 @@ def test_dev_environment_verifier_enforces_installed_runtime_versions(
 ) -> None:
     versions = {
         **FROZEN_DEV_VERSIONS,
-        "adam-core": "0.9.0",
-        "adam-assist": "0.8.0",
+        "adam-core": "0.9.1",
+        "adam-assist": "0.8.1",
     }
     imported: list[str] = []
     monkeypatch.setattr(
@@ -215,7 +215,7 @@ SOURCE_CONTRACT_MUTATIONS = (
         "D07-replace-table",
         _append(
             "rust/adam_assist_rs/Cargo.toml",
-            '\n[replace]\n"adam_core_rs_coords:0.9.0" = { path = "../core" }\n',
+            '\n[replace]\n"adam_core_rs_coords:0.9.1" = { path = "../core" }\n',
         ),
     ),
     (
@@ -318,7 +318,7 @@ SOURCE_CONTRACT_MUTATIONS = (
         "stale-public-core-ref",
         _replace(
             "migration/source_pair_contract.json",
-            "c34c8146eba48a30bd4fc601a0f1f7eb9dc6f4af",
+            "c4aa359354dfd7e48bc72ed742dad7d4de3a895b",
             "a6478f2f280c266d7a5d1442997eb520fc20888f",
         ),
     ),
@@ -326,8 +326,8 @@ SOURCE_CONTRACT_MUTATIONS = (
         "stale-absent-lock-state",
         _replace(
             "migration/source_pair_contract.json",
-            "registry-only-core-0.9.0-locked",
-            "absent-until-core-0.9.0-is-public",
+            "registry-only-core-0.9.1-locked",
+            "absent-until-core-0.9.1-is-public",
         ),
     ),
     ("R01-stale-pdm-lock", _write("pdm.lock", "[metadata]\nlock_version = '4.5'\n")),

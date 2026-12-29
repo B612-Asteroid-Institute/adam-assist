@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  ADAM_CORE_VERSION: "0.9.0"
-  ADAM_CORE_RELEASE_COMMIT: "c34c8146eba48a30bd4fc601a0f1f7eb9dc6f4af"
+  ADAM_CORE_VERSION: "0.9.1"
+  ADAM_CORE_RELEASE_COMMIT: "c4aa359354dfd7e48bc72ed742dad7d4de3a895b"
 
 jobs:
   released-core:
@@ -70,11 +70,11 @@ jobs:
           from adam_core import _rust_native as core_native
           from packaging.requirements import Requirement
 
-          assert metadata.version("adam-core") == "0.9.0"
-          assert metadata.version("adam-assist") == "0.8.0"
+          assert metadata.version("adam-core") == "0.9.1"
+          assert metadata.version("adam-assist") == "0.8.1"
           assert core_native.build_identity() == (
-              "0.9.0",
-              "c34c8146eba48a30bd4fc601a0f1f7eb9dc6f4af",
+              "0.9.1",
+              "c4aa359354dfd7e48bc72ed742dad7d4de3a895b",
           )
           assert Path(core_native.__file__).resolve() != Path(assist_native.__file__).resolve()
           requirements = {
@@ -83,7 +83,7 @@ jobs:
           }
           core = requirements["adam-core"]
           assert str(core.specifier) == "<0.10.0,>=0.9.0"
-          assert "0.9.0" in core.specifier
+          assert "0.9.1" in core.specifier
           assert "0.10.0" not in core.specifier
           PY
       - name: Run released-pair capsule contracts

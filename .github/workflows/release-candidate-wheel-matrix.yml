@@ -13,9 +13,9 @@ concurrency:
 env:
   PIP_ONLY_BINARY: ":all:"
   MATURIN_PEP517_ARGS: "--locked"
-  ADAM_CORE_RELEASE_VERSION: "0.9.0"
-  ADAM_CORE_ACCEPTANCE_REF: "c34c8146eba48a30bd4fc601a0f1f7eb9dc6f4af"
-  ADAM_ASSIST_RELEASE_VERSION: "0.8.0"
+  ADAM_CORE_RELEASE_VERSION: "0.9.1"
+  ADAM_CORE_ACCEPTANCE_REF: "c4aa359354dfd7e48bc72ed742dad7d4de3a895b"
+  ADAM_ASSIST_RELEASE_VERSION: "0.8.1"
 
 jobs:
   # Release jobs stay manual and run only during the bounded readiness window
@@ -81,7 +81,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C adam-core-acceptance rev-parse HEAD)" = "$ADAM_CORE_ACCEPTANCE_REF"
-          test "$(git -C adam-core-acceptance rev-parse 'v0.9.0^{commit}')" = "$ADAM_CORE_ACCEPTANCE_REF"
+          test "$(git -C adam-core-acceptance rev-parse 'v0.9.1^{commit}')" = "$ADAM_CORE_ACCEPTANCE_REF"
           test -z "$(git -C adam-core-acceptance status --porcelain)"
           python - <<'PY'
           import hashlib

@@ -363,7 +363,7 @@ def test_release_workflows_reject_partially_stale_versions() -> None:
 @pytest.mark.parametrize("name", RELEASE_WORKFLOWS)
 def test_release_workflows_reject_stale_core_versions(name: str) -> None:
     workflows = deepcopy(BASE)
-    workflows[name] = _replace_workflow_string(workflows[name], "0.9.0", "0.8.0")
+    workflows[name] = _replace_workflow_string(workflows[name], "0.9.1", "0.8.1")
     with pytest.raises(WorkflowPolicyError):
         verify_workflow_documents(workflows)
 
@@ -371,7 +371,7 @@ def test_release_workflows_reject_stale_core_versions(name: str) -> None:
 @pytest.mark.parametrize("name", ("publish.yml", "release-candidate-wheel-matrix.yml"))
 def test_release_workflows_reject_upper_core_range_drift(name: str) -> None:
     workflows = deepcopy(BASE)
-    workflows[name] = _replace_workflow_string(workflows[name], "<0.10.0", "<0.9.0")
+    workflows[name] = _replace_workflow_string(workflows[name], "<0.10.0", "<0.9.1")
     with pytest.raises(WorkflowPolicyError, match="Core range|Core 0.9 line"):
         verify_workflow_documents(workflows)
 

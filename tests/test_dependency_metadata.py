@@ -70,7 +70,7 @@ def test_public_rust_crate_metadata_and_dependencies() -> None:
     manifest = _cargo_manifest()
     package = manifest["package"]
     assert package["name"] == "adam_assist"
-    assert package["version"] == "0.8.0"
+    assert package["version"] == "0.8.1"
     assert package["rust-version"] == "1.87"
     assert package.get("publish", True) is True
     assert package["license"] == "GPL-3.0"
@@ -142,7 +142,7 @@ def test_cpython_314_binding_and_distribution_metadata() -> None:
     assert 'python-version: ["3.11", "3.12", "3.13", "3.14"]' in normal_ci
     assert normal_ci.count("\n  released-core:") == 1
     assert "core-kind: [released-registry]" in normal_ci
-    assert "c34c8146eba48a30bd4fc601a0f1f7eb9dc6f4af" in normal_ci
+    assert "c4aa359354dfd7e48bc72ed742dad7d4de3a895b" in normal_ci
     assert ".source-pair" not in normal_ci
     assert 'python-version: ["3.11", "3.12", "3.13", "3.14"]' in release_matrix
     assert 'expected_python = {"cp311", "cp312", "cp313", "cp314"}' in publish
@@ -191,10 +191,10 @@ def test_public_source_pair_has_authentic_registry_locks() -> None:
     assert (ROOT / "pdm.lock").is_file()
     assert (ROOT / "rust" / "adam_assist_rs" / "Cargo.lock").is_file()
     contract = verify_source_pair()
-    assert contract["core_version"] == "0.9.0"
-    assert contract["core_commit"] == "c34c8146eba48a30bd4fc601a0f1f7eb9dc6f4af"
-    assert contract["lock_state"] == "registry-only-core-0.9.0-locked"
-    assert contract["registry_state"] == "core-0.9.0-public-and-verified"
+    assert contract["core_version"] == "0.9.1"
+    assert contract["core_commit"] == "c4aa359354dfd7e48bc72ed742dad7d4de3a895b"
+    assert contract["lock_state"] == "registry-only-core-0.9.1-locked"
+    assert contract["registry_state"] == "core-0.9.1-public-and-verified"
     assert contract["source_pair_status"] == "exact-public-release"
     assert contract["release_automation"] == "present-and-version-aligned"
 
@@ -290,8 +290,8 @@ def test_python_stable_version_matches_cargo_semver() -> None:
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     cargo_version = _cargo_manifest()["package"]["version"]
-    assert cargo_version == "0.8.0"
-    assert module.cargo_version_to_pep440(cargo_version) == __version__ == "0.8.0"
+    assert cargo_version == "0.8.1"
+    assert module.cargo_version_to_pep440(cargo_version) == __version__ == "0.8.1"
 
 
 def test_current_benchmark_ci_covers_provider_product_workloads() -> None:
@@ -383,7 +383,7 @@ def test_frozen_regressions_are_complete_and_legacy_runtime_free() -> None:
 
 
 def test_runtime_docs_and_release_tooling_have_separate_authorities() -> None:
-    core_ref = "c34c8146eba48a30bd4fc601a0f1f7eb9dc6f4af"
+    core_ref = "c4aa359354dfd7e48bc72ed742dad7d4de3a895b"
     readme = (ROOT / "README.md").read_text()
     crate_readme = (ROOT / "rust" / "adam_assist_rs" / "README.md").read_text()
     migration = (ROOT / "MIGRATION.md").read_text()

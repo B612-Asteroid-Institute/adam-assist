@@ -42,10 +42,10 @@ This breaking removal starts the adam-assist `0.6.0` source line. Released
 `0.5`-compatible.
 
 Published adam-assist 0.7.0 retains its immutable Core 0.8 dependency line.
-The 0.8.0 source line exports only `adam_core.propagator.v2`, declares
+The 0.8.1 source line exports only `adam_core.propagator.v2`, declares
 Python `adam-core>=0.9.0,<0.10.0` and coherent Rust `0.9` requirements, and is
-validated against public Core 0.9.0 release commit
-`c34c8146eba48a30bd4fc601a0f1f7eb9dc6f4af`. Authentic PDM and Cargo locks
+validated against public Core 0.9.1 release commit
+`c4aa359354dfd7e48bc72ed742dad7d4de3a895b`. Authentic PDM and Cargo locks
 resolve all 16 public Core wheels and all six public Core crates with registry
 hashes/checksums; release automation remains manual and bounded by the
 repository readiness gate.
@@ -76,8 +76,8 @@ view into `adam_core::od::OdPropagator::external`, and call the same Core-owned
 ## Current Core 0.9 compatibility inventory
 
 This section is the PR-level migration and validation inventory for the exact
-public Core release pair. It records Core 0.9.0 registry identity and authentic
-locks. It supports Assist 0.8.0 artifact qualification but is not by itself a
+public Core release pair. It records Core 0.9.1 registry identity and authentic
+locks. It supports Assist 0.8.1 artifact qualification but is not by itself a
 publication claim.
 
 ### Lineage and replay accounting
@@ -236,7 +236,7 @@ Repository validation covers:
   `--all-targets` does not depend on repository-external files.
 
 The machine-readable pair state is `exact-public-release`; its `lock_state` and
-`registry_state` require public Core 0.8.0 and authentic registry-only locks.
+`registry_state` require public Core 0.8.1 and authentic registry-only locks.
 Its `present-and-version-aligned` release-automation value records that the
 0.7.0 source and release workflows agree; it is descriptive status, not an
 executable gate. Publication stays fail-closed because jobs require the
@@ -247,11 +247,11 @@ URL, patch, replacement, or fabricated checksum state.
 
 One CI matrix covers Python 3.11-3.14 with the same wheel and test steps in every
 row. Each row builds only the Assist wheel and installs the public binary Core
-0.8.0 wheel, checking its exact native release identity before the full suite.
+0.8.1 wheel, checking its exact native release identity before the full suite.
 The separately loaded Core and Assist extensions exercise capsule identity,
 capabilities, propagation, STM, lifetime, and row-error behavior.
 
-The generic Rust-quality lane consumes all six Core 0.8.0 crates from the
+The generic Rust-quality lane consumes all six Core 0.8.1 crates from the
 checksummed Cargo lock on Rust 1.87. It executes direct `AssistPropagator`/
 `Propagator` runtime contracts and installed-kernel/provider-provenance
 behavior. Direct `AssistShard`/`PropagatorShard` composition and trait bounds
@@ -333,7 +333,7 @@ claims. Current CI benchmarks only propagation, ephemeris, covariance,
 collision, non-gravitational dynamics, and the native adapter boundary.
 
 No Windows or musllinux support is added; upstream ASSIST still requires POSIX
-memory mapping. Core 0.8.0 publication and the authentic lock transition are
+memory mapping. Core 0.8.1 publication and the authentic lock transition are
 recorded here; Assist tagging, artifact qualification, and publication remain
 separate owner-authorized release operations.
 

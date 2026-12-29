@@ -14,22 +14,22 @@ on:
       expected_version:
         description: Exact adam-assist PEP 440 release version
         required: true
-        default: 0.8.0
+        default: 0.8.1
         type: string
       expected_rust_version:
         description: Exact matching adam_assist Cargo version
         required: true
-        default: 0.8.0
+        default: 0.8.1
         type: string
       expected_adam_core_version:
         description: Exact already-published adam-core Python release
         required: true
-        default: 0.9.0
+        default: 0.9.1
         type: string
       expected_adam_core_rust_version:
         description: Exact already-published adam-core Rust release
         required: true
-        default: 0.9.0
+        default: 0.9.1
         type: string
       release_channel:
         description: Registry release channel

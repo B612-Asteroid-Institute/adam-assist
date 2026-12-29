@@ -71,7 +71,7 @@ EXPECTED_RELEASE_JOB_CONDITIONS = {
     },
 }
 RELEASE_AUTOMATION_STATE = "present-and-version-aligned"
-CORE_RELEASE_COMMIT = "c34c8146eba48a30bd4fc601a0f1f7eb9dc6f4af"
+CORE_RELEASE_COMMIT = "c4aa359354dfd7e48bc72ed742dad7d4de3a895b"
 CORE_PUBLIC_REF = CORE_RELEASE_COMMIT
 ALLOWED_ACTIONS = {
     "actions/checkout@v4",
@@ -99,7 +99,7 @@ INERT_RELEASE_HELPERS = (
     "publish_crate_archive",
     "verify_release",
 )
-WORKFLOW_SHA256 = "0b9d8b6d425ef0d677dd90dc627f1e37f0bcd8e4f7c1a6317821428ea07b7aad"
+WORKFLOW_SHA256 = "8221eeaa84e0bbc6e5d5460848906b50ae464e87c4249a1efca670370c1da80a"
 
 
 class WorkflowPolicyError(ValueError):
@@ -255,7 +255,7 @@ def _verify_normal(workflow: Mapping[str, Any]) -> None:
     if workflow.get("permissions") != {"contents": "read"}:
         _fail(NORMAL, "top-level permissions must be exactly contents: read")
     if workflow.get("env") != {
-        "ADAM_CORE_VERSION": "0.9.0",
+        "ADAM_CORE_VERSION": "0.9.1",
         "ADAM_CORE_RELEASE_COMMIT": CORE_RELEASE_COMMIT,
     }:
         _fail(NORMAL, "Core release identity drifted")
@@ -523,19 +523,19 @@ def _verify_gated_release_workflow(name: str, workflow: Mapping[str, Any]) -> No
 
     if name == "publish-rust-crate.yml":
         expected = {
-            "expected_version": "0.8.0",
-            "expected_core_version": "0.9.0",
-            "expected_python_version": "0.8.0",
+            "expected_version": "0.8.1",
+            "expected_core_version": "0.9.1",
+            "expected_python_version": "0.8.1",
         }
         for input_name, default in expected.items():
             if _input_default(inputs, input_name, name) != default:
                 _fail(name, f"{input_name} default must be {default}")
     elif name == "publish.yml":
         expected = {
-            "expected_version": "0.8.0",
-            "expected_rust_version": "0.8.0",
-            "expected_adam_core_version": "0.9.0",
-            "expected_adam_core_rust_version": "0.9.0",
+            "expected_version": "0.8.1",
+            "expected_rust_version": "0.8.1",
+            "expected_adam_core_version": "0.9.1",
+            "expected_adam_core_rust_version": "0.9.1",
         }
         for input_name, default in expected.items():
             if _input_default(inputs, input_name, name) != default:
@@ -561,9 +561,9 @@ def _verify_gated_release_workflow(name: str, workflow: Mapping[str, Any]) -> No
         if workflow.get("env") != {
             "PIP_ONLY_BINARY": ":all:",
             "MATURIN_PEP517_ARGS": "--locked",
-            "ADAM_CORE_RELEASE_VERSION": "0.9.0",
+            "ADAM_CORE_RELEASE_VERSION": "0.9.1",
             "ADAM_CORE_ACCEPTANCE_REF": CORE_PUBLIC_REF,
-            "ADAM_ASSIST_RELEASE_VERSION": "0.8.0",
+            "ADAM_ASSIST_RELEASE_VERSION": "0.8.1",
         }:
             _fail(name, "wheel release identities drifted")
         commands = "\n".join(
@@ -589,8 +589,8 @@ def _verify_gated_release_workflow(name: str, workflow: Mapping[str, Any]) -> No
             _fail(name, "benchmark diagnostic requires the supported macos-15 runner")
     elif name == "rust-crate-release-candidate.yml":
         if workflow.get("env") != {
-            "RUST_RELEASE_VERSION": "0.8.0",
-            "CORE_RUST_VERSION": "0.9.0",
+            "RUST_RELEASE_VERSION": "0.8.1",
+            "CORE_RUST_VERSION": "0.9.1",
             "RELEASE_CHANNEL": "stable",
         }:
             _fail(name, "Rust release identities drifted")
@@ -687,7 +687,7 @@ def verify(root: Path = ROOT) -> None:
     contract = json.loads(
         (root / "migration" / "source_pair_contract.json").read_text()
     )
-    if contract.get("registry_state") != "core-0.9.0-public-and-verified":
+    if contract.get("registry_state") != "core-0.9.1-public-and-verified":
         _fail(
             "source_pair_contract",
             "workflow policy requires the verified public Core release",

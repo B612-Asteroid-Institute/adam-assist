@@ -1,12 +1,12 @@
 {
-  "assist_version": "0.8.0",
+  "assist_version": "0.8.1",
   "capsule": "adam_core.propagator.v2",
-  "core_commit": "c34c8146eba48a30bd4fc601a0f1f7eb9dc6f4af",
-  "core_version": "0.9.0",
-  "lock_state": "registry-only-core-0.9.0-locked",
-  "registry_state": "core-0.9.0-public-and-verified",
+  "core_commit": "c4aa359354dfd7e48bc72ed742dad7d4de3a895b",
+  "core_version": "0.9.1",
+  "lock_state": "registry-only-core-0.9.1-locked",
+  "registry_state": "core-0.9.1-public-and-verified",
   "release_automation": "present-and-version-aligned",
   "schema_version": 1,
   "source_pair_status": "exact-public-release",
-  "workflow_sha256": "0b9d8b6d425ef0d677dd90dc627f1e37f0bcd8e4f7c1a6317821428ea07b7aad"
+  "workflow_sha256": "8221eeaa84e0bbc6e5d5460848906b50ae464e87c4249a1efca670370c1da80a"
 }
